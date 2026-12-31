@@ -1,0 +1,26 @@
+{% extends 'base.html' %}{% block title %}Admin dashboard | CampusAttend{% endblock %}{% block content %}
+<div class="dashboard-shell">
+  <div class="page-heading dashboard-heading"><div><span class="eyebrow">CAMPUS OVERVIEW / ADMIN</span><h1>Welcome back, {{ current_user.split(' ')[0] }} <span class="wave">✦</span></h1><p>Your activity hub. Keep every event, student and guest participation in one place.</p></div><a class="btn primary" href="{{ url_for('activity_form') }}"><span>＋</span> Create activity</a></div>
+  <section class="stats-grid dashboard-stats">
+    <article class="stat-card stat-blue"><div class="stat-icon">▦</div><span>Total activities</span><b>{{ activities }}</b><small>Programmes in CampusAttend</small></article>
+    <article class="stat-card stat-violet"><div class="stat-icon">♙</div><span>Registered students</span><b>{{ students }}</b><small>Student portal accounts</small></article>
+    <article class="stat-card stat-mint"><div class="stat-icon">✓</div><span>Student attendance</span><b>{{ student_scans }}</b><small>Successful QR check-ins</small></article>
+    <article class="stat-card stat-peach"><div class="stat-icon">◎</div><span>External guests</span><b>{{ visitors }}</b><small>{{ visitor_scans }} marked present</small></article>
+  </section>
+  <section class="dashboard-grid-main">
+    <article class="dash-panel chart-panel"><div class="panel-heading"><div><span class="eyebrow">EVENT MIX</span><h2>Activities by type</h2><p>Understand which programmes are being organised.</p></div><span class="panel-icon">◒</span></div>
+      <div class="type-chart" id="activityTypeChart" data-values='[{% for t in activity_types %}{"label":{{ t.activity_type|tojson }},"value":{{ t.total|int }} }{% if not loop.last %},{% endif %}{% endfor %}]'>
+      {% for t in activity_types %}<div class="chart-row"><div class="chart-label"><span>{{ t.activity_type }}</span><b>{{ t.total }}</b></div><div class="chart-track"><span style="width:{{ (t.total * 100 / activities) if activities else 0 }}%"></span></div></div>{% else %}<div class="chart-empty">Create your first activity to see the event mix here.</div>{% endfor %}</div>
+    </article>
+    <article class="dash-panel actions-panel"><div class="panel-heading"><div><span class="eyebrow">WORKSPACE</span><h2>Quick actions</h2><p>Jump straight into your daily tasks.</p></div></div>
+      <a class="action-link" href="{{ url_for('manage_activities') }}"><span class="action-icon lavender">▤</span><span><b>Activities & QR codes</b><small>Create events, publish links and manage QR codes</small></span><i>↗</i></a>
+      <a class="action-link" href="{{ url_for('external_list') }}"><span class="action-icon peach">♙</span><span><b>External participants</b><small>Guest details and activity-wise check-ins</small></span><i>↗</i></a>
+      <a class="action-link" href="{{ url_for('feedback_admin') }}"><span class="action-icon mint">☆</span><span><b>Feedback centre</b><small>Review ratings and participant comments</small></span><i>↗</i></a>
+      <a class="action-link" href="{{ url_for('reports') }}"><span class="action-icon blue">▥</span><span><b>Reports & exports</b><small>Explore records and download CSV reports</small></span><i>↗</i></a>
+    </article>
+  </section>
+  <section class="dash-panel recent-panel"><div class="panel-heading recent-heading"><div><span class="eyebrow">LATEST UPDATES</span><h2>Recently created activities</h2><p>Search or filter your latest programmes.</p></div><a class="text-link" href="{{ url_for('manage_activities') }}">View all activities ↗</a></div>
+    <div class="table-tools"><label class="search-box"><span>⌕</span><input id="activitySearch" type="search" placeholder="Search activity, type or venue…"></label><select id="activityStatusFilter" aria-label="Filter activity status"><option value="all">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
+    <div class="table-wrap dashboard-table"><table id="recentActivitiesTable"><thead><tr><th>Activity</th><th>Category</th><th>Date</th><th>Venue</th><th>Status</th><th>QR</th></tr></thead><tbody>{% for a in recent %}<tr data-status="{{ 'active' if a.is_active else 'inactive' }}"><td><b>{{ a.activity_name }}</b><span class="cell-sub">Activity #{{ a.activity_id }}</span></td><td><span class="tag">{{ a.activity_type }}</span></td><td>{{ a.activity_date.strftime('%d %b %Y') }}</td><td>{{ a.venue }}</td><td><span class="status {{ 'success-status' if a.is_active else 'inactive-status' }}">{{ 'Active' if a.is_active else 'Inactive' }}</span></td><td><a href="{{ url_for('activity_qr',activity_id=a.activity_id) }}">Open QR →</a></td></tr>{% else %}<tr><td colspan="6">No activities yet. Create your first activity to get started.</td></tr>{% endfor %}</tbody></table><div class="no-filter-results" id="noActivityResults" hidden>No activities match your search.</div></div>
+  </section>
+</div>{% endblock %}

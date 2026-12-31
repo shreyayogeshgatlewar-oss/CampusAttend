@@ -1,0 +1,14 @@
+CAMPUSATTEND - FINAL WORKFLOW SUMMARY
+
+STUDENT
+Register once -> Login -> View activities -> Scan activity attendance QR -> Confirm -> PRESENT -> Attendance history -> Feedback.
+
+EXTERNAL PARTICIPANT
+Open activity registration QR/link -> Enter name, organisation, email, contact number -> Registration saved for that activity -> Scan attendance QR at event -> Confirm -> External participation status PRESENT -> Feedback.
+
+ADMIN
+Login -> Create/manage activity -> Generate attendance QR + external registration QR -> View student attendance -> View external visitor details and scan status -> View feedback -> Export reports.
+
+DATA MODEL
+Six entities remain: USER, ACTIVITY, QR_TOKEN, ATTENDANCE, EXTERNAL_PARTICIPANT, FEEDBACK.
+EXTERNAL_PARTICIPANT now includes activity_id and participation_status / attendance_date so external visitor registration and QR participation can be tracked without mixing them into student ATTENDANCE.
